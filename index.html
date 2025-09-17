@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAD KENO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .game-container {
+            background: linear-gradient(145deg, #2a2a4a, #1e1e3a);
+            border: 2px solid #e94560;
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            color: #e94560;
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            color: #b8b8d1;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .balance-display {
+            background: rgba(45, 45, 75, 0.7);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #0fcc45;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .balance-label {
+            font-size: 0.8rem;
+            color: #b8b8d1;
+        }
+        
+        .section {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(45, 45, 75, 0.7);
+            border-radius: 12px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .section h3 {
+            color: #e94560;
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .help-icon {
+            margin-left: 6px;
+            color: #5d5d8a;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .control-group {
+            text-align: left;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #b8b8d1;
+            font-size: 0.8rem;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            background: #2d2d4d;
+            color: #fff;
+            border: 2px solid #5d5d8a;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+        
+        .btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(145deg, #e94560, #c53d54);
+            color: white;
+            box-shadow: 0 4px 10px rgba(233, 69, 96, 0.4);
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(233, 69, 96, 0.5);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(145deg, #5d5d8a, #4c4c73);
+            color: white;
+            box-shadow: 0 4px 10px rgba(93, 93, 138, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(93, 93, 138, 0.5);
+        }
+        
+        .btn-action {
+            background: linear-gradient(145deg, #0fcc45, #0db33a);
+            color: white;
+            box-shadow: 0 4px 10px rgba(15, 204, 69, 0.4);
+        }
+        
+        .picks-container {
+            margin: 15px 0;
+        }
+        
+        .picks-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 12px 0;
+        }
+        
+        .pick-btn {
+            background: #2d2d4d;
+            color: #b8b8d1;
+            border: 2px solid #5d5d8a;
+            padding: 8px 2px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pick-btn.selected {
+            background: linear-gradient(145deg, #4e54c8, #8f94fb);
+            color: white;
+            border-color: #4e54c8;
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(78, 84, 200, 0.4);
+        }
+        
+        .pick-btn.match {
+            background: linear-gradient(145deg, #0fcc45, #0db33a);
+            color: white;
+            border-color: #0fcc45;
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(15, 204, 69, 0.4);
+            animation: pulse 1s infinite;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .results-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .drawn-numbers {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin: 15px 0;
+        }
+        
+        .drawn-number {
+            background: linear-gradient(145deg, #5d5d8a, #4c4c73);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .drawn-number.match {
+            background: linear-gradient(145deg, #0fcc45, #0db33a);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .result-display {
+            background: rgba(45, 45, 75, 0.7);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .result-title {
+            color: #e94560;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        
+        .win-amount {
+            color: #0fcc45;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+        
+        .history-container {
+            max-height: 120px;
+            overflow-y: auto;
+            margin-top: 12px;
+            padding: 8px;
+            background: rgba(45, 45, 75, 0.5);
+            border-radius: 8px;
+            text-align: left;
+        }
+        
+        .history-item {
+            padding: 6px;
+            border-bottom: 1px solid #5d5d8a;
+            font-size: 0.8rem;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .game-container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .picks-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 5px;
+            }
+            
+            .pick-btn {
+                padding: 6px 1px;
+                font-size: 0.8rem;
+            }
+            
+            .btn {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .section {
+                padding: 12px;
+            }
+            
+            .drawn-number {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+            
+            .picks-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .pick-btn {
+                padding: 5px 1px;
+                font-size: 0.75rem;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .balance-display {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            
+            .drawn-numbers {
+                gap: 5px;
+            }
+            
+            .drawn-number {
+                width: 26px;
+                height: 26px;
+                font-size: 0.75rem;
+            }
+        }
+        
+        @media (max-width: 350px) {
+            .picks-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .game-container {
+                padding: 10px;
+            }
+            
+            .section {
+                padding: 10px;
+            }
+            
+            .btn {
+                padding: 8px;
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Orientation specific styles */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body {
+                padding: 5px;
+            }
+            
+            .game-container {
+                padding: 10px;
+            }
+            
+            .picks-grid {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 4px;
+            }
+            
+            .pick-btn {
+                padding: 4px 1px;
+                font-size: 0.7rem;
+            }
+            
+            .section {
+                margin: 8px 0;
+                padding: 8px;
+            }
+        }
+        
+        /* Improved touch targets */
+        @media (hover: none) {
+            .btn, .pick-btn {
+                min-height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-container">
+            <div class="header">
+                <h1><i class="fas fa-dice"></i> GAD KENO</h1>
+                <p class="subtitle">Touch to select numbers and win big!</p>
+            </div>
+            
+            <div class="balance-display">
+                <span class="balance-label">Your Balance:</span>
+                <span id="balance">$1,000.00</span>
+            </div>
+
+            <div class="section">
+                <h3>Game Settings <i class="fas fa-info-circle help-icon"></i></h3>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="spots"><i class="fas fa-bullseye"></i> Spots (1-10)</label>
+                        <input type="number" id="spots" min="1" max="10" value="5">
+                    </div>
+                    <div class="control-group">
+                        <label for="bet-amount"><i class="fas fa-coins"></i> Bet Amount ($)</label>
+                        <input type="number" id="bet-amount" min="1" max="100" value="5">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="startGame()">
+                    <i class="fas fa-play"></i> Start Game
+                </button>
+            </div>
+
+            <div id="picks-section" class="section" style="display: none;">
+                <h3>Select Your Numbers <i class="fas fa-hand-pointer help-icon"></i></h3>
+                
+                <div class="picks-container">
+                    <div class="picks-grid" id="numbers-grid">
+                        <!-- Numbers will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="quickPick()">
+                        <i class="fas fa-random"></i> Quick Pick
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearPicks()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button id="draw-btn" class="btn btn-action" onclick="drawNumbers()" disabled>
+                        <i class="fas fa-check-circle"></i> Place Bet & Draw
+                    </button>
+                </div>
+            </div>
+
+            <div id="results-section" class="section" style="display: none;">
+                <h3>Game Results <i class="fas fa-trophy help-icon"></i></h3>
+                
+                <div class="result-display">
+                    <h4 class="result-title">Drawn Numbers</h4>
+                    <div class="drawn-numbers" id="drawn-display">
+                        <!-- Drawn numbers will appear here -->
+                    </div>
+                    
+                    <h4 class="result-title">Your Picks</h4>
+                    <div class="drawn-numbers" id="your-picks">
+                        <!-- Player's picks will appear here -->
+                    </div>
+                    
+                    <div style="margin: 15px 0;">
+                        <p>Matches: <strong id="matches-count">0</strong></p>
+                        <p class="win-amount" id="payout-amount">$0.00</p>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="playAgain()">
+                    <i class="fas fa-redo"></i> Play Again
+                </button>
+            </div>
+
+            <div class="section">
+                <h3>Bet History <i class="fas fa-history help-icon"></i></h3>
+                <div id="history" class="history-container">
+                    <!-- History items will be added here -->
+                    <div class="history-item">No bets yet. Play a game to see history.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        const PAYOUTS = {
+            1: {1: 2},
+            2: {2: 10},
+            3: {1: 2, 2: 25, 3: 25},
+            4: {1: 1, 2: 5, 3: 50, 4: 50},
+            5: {2: 2, 3: 15, 4: 500, 5: 500},
+            6: {2: 1, 3: 5, 4: 50, 5: 1500, 6: 1500},
+            7: {2: 1, 3: 2, 4: 15, 5: 150, 6: 5000, 7: 5000},
+            8: {3: 2, 4: 10, 5: 50, 6: 400, 7: 15000, 8: 15000},
+            9: {3: 1, 4: 4, 5: 25, 6: 200, 7: 2500, 8: 25000, 9: 25000},
+            10: {4: 3, 5: 10, 6: 50, 7: 500, 8: 10000, 9: 200000, 10: 200000}
+        };
+
+        let selectedPicks = [];
+        let spots = 0;
+        let betAmount = 0;
+        let balance = 1000;
+        let buttons = [];
+        let betHistory = [];
+
+        // Cryptographically secure random number generator
+        function getSecureRandom() {
+            const array = new Uint32Array(1);
+            window.crypto.getRandomValues(array);
+            return array[0] / (0xFFFFFFFF + 1);
+        }
+
+        // Fisher-Yates shuffle with cryptographically secure randomness
+        function secureShuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(getSecureRandom() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Initialize the game
+        function initGame() {
+            updateBalanceDisplay();
+            generateNumbersGrid();
+        }
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            document.getElementById('balance').textContent = `$${balance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        }
+
+        // Generate the numbers grid
+        function generateNumbersGrid() {
+            const grid = document.getElementById('numbers-grid');
+            grid.innerHTML = '';
+            buttons = [];
+            
+            for (let i = 1; i <= 40; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'pick-btn';
+                btn.textContent = i;
+                btn.onclick = () => togglePick(i, btn);
+                grid.appendChild(btn);
+                buttons.push(btn);
+            }
+        }
+
+        // Toggle number selection
+        function togglePick(num, btn) {
+            if (selectedPicks.includes(num)) {
+                selectedPicks = selectedPicks.filter(p => p !== num);
+                btn.classList.remove('selected');
+            } else if (selectedPicks.length < spots) {
+                selectedPicks.push(num);
+                btn.classList.add('selected');
+            } else {
+                alert(`You can only select ${spots} numbers.`);
+            }
+            updateDrawButton();
+        }
+
+        // Update draw button state
+        function updateDrawButton() {
+            const drawBtn = document.getElementById('draw-btn');
+            drawBtn.disabled = selectedPicks.length !== spots;
+        }
+
+        // Start the game
+        function startGame() {
+            spots = parseInt(document.getElementById('spots').value);
+            betAmount = parseInt(document.getElementById('bet-amount').value);
+            
+            if (spots < 1 || spots > 10) {
+                alert('Please select 1-10 spots.');
+                return;
+            }
+            
+            if (betAmount < 1 || betAmount > 100) {
+                alert('Bet must be between $1 and $100.');
+                return;
+            }
+            
+            if (betAmount > balance) {
+                alert('Insufficient balance for this bet.');
+                return;
+            }
+            
+            selectedPicks = [];
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            document.getElementById('picks-section').style.display = 'block';
+            document.getElementById('results-section').style.display = 'none';
+            
+            updateDrawButton();
+        }
+
+        // Quick pick numbers using secure randomness
+        function quickPick() {
+            selectedPicks = [];
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            const allNumbers = Array.from({length: 40}, (_, i) => i + 1);
+            const shuffled = secureShuffle(allNumbers);
+            
+            for (let i = 0; i < spots; i++) {
+                selectedPicks.push(shuffled[i]);
+                buttons[shuffled[i] - 1].classList.add('selected');
+            }
+            
+            updateDrawButton();
+        }
+
+        // Clear selected picks
+        function clearPicks() {
+            selectedPicks = [];
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            updateDrawButton();
+        }
+
+        // Draw numbers and determine results using secure randomness
+        function drawNumbers() {
+            if (selectedPicks.length !== spots) return;
+            if (betAmount > balance) {
+                alert('Insufficient balance. Please lower your bet.');
+                return;
+            }
+            
+            balance -= betAmount;
+            updateBalanceDisplay();
+            
+            // Draw 20 random numbers using cryptographically secure method
+            const allNumbers = Array.from({length: 80}, (_, i) => i + 1);
+            const shuffled = secureShuffle(allNumbers);
+            const drawn = shuffled.slice(0, 20).sort((a, b) => a - b);
+            
+            // Find matches
+            const matches = selectedPicks.filter(p => drawn.includes(p)).length;
+            const basePayout = PAYOUTS[spots]?.[matches] || 0;
+            const payout = basePayout * betAmount;
+            
+            balance += payout;
+            updateBalanceDisplay();
+            
+            // Add to history
+            betHistory.push({
+                bet: betAmount,
+                spots: spots,
+                picks: [...selectedPicks],
+                matches: matches,
+                payout: payout
+            });
+            
+            updateHistory();
+            displayResults(drawn, matches, payout);
+        }
+
+        // Display results
+        function displayResults(drawn, matches, payout) {
+            document.getElementById('picks-section').style.display = 'none';
+            document.getElementById('results-section').style.display = 'block';
+            
+            // Display drawn numbers
+            const drawnDisplay = document.getElementById('drawn-display');
+            drawnDisplay.innerHTML = '';
+            drawn.forEach(num => {
+                const numEl = document.createElement('div');
+                numEl.className = 'drawn-number';
+                numEl.textContent = num;
+                if (selectedPicks.includes(num)) {
+                    numEl.classList.add('match');
+                }
+                drawnDisplay.appendChild(numEl);
+            });
+            
+            // Display player's picks
+            const yourPicks = document.getElementById('your-picks');
+            yourPicks.innerHTML = '';
+            selectedPicks.forEach(num => {
+                const numEl = document.createElement('div');
+                numEl.className = 'drawn-number';
+                numEl.textContent = num;
+                if (drawn.includes(num)) {
+                    numEl.classList.add('match');
+                }
+                yourPicks.appendChild(numEl);
+            });
+            
+            // Display matches and payout
+            document.getElementById('matches-count').textContent = matches;
+            document.getElementById('payout-amount').textContent = `$${payout.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        }
+
+        // Update bet history
+        function updateHistory() {
+            const history = document.getElementById('history');
+            history.innerHTML = '';
+            
+            if (betHistory.length === 0) {
+                history.innerHTML = '<div class="history-item">No bets yet. Play a game to see history.</div>';
+                return;
+            }
+            
+            betHistory.slice(-5).reverse().forEach(record => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.textContent = `$${record.bet} - ${record.spots} spots - ${record.matches} matches - Won $${record.payout}`;
+                history.appendChild(div);
+            });
+        }
+
+        // Play again
+        function playAgain() {
+            document.getElementById('picks-section').style.display = 'none';
+            document.getElementById('results-section').style.display = 'none';
+            selectedPicks = [];
+            buttons.forEach(btn => btn.classList.remove('selected'));
+        }
+
+        // Initialize the game when page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
